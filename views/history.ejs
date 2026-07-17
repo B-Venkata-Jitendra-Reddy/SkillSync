@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<div class="mb-4">
+  <h1 class="section-title">Analysis <span class="highlight">History</span></h1>
+  <p class="section-sub">Every insight, tracked.</p>
+</div>
+
+<% if (error) { %>
+  <div class="alert-lux alert-danger"><i class="bi bi-exclamation-triangle me-2"></i> <%= error %></div>
+<% } %>
+
+<% if (analyses && analyses.length) { %>
+  <div class="card-lux p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table-lux">
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Date</th>
+            <th>Skills</th>
+            <th>Gaps</th>
+            <th class="text-end">Report</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% analyses.forEach(analysis => { %>
+            <tr>
+              <td style="color:var(--text-primary);"><%= analysis.fileName %></td>
+              <td style="color:var(--text-secondary);"><%= analysis.createdAt.toLocaleString() %></td>
+              <td><span class="badge-lux badge-gold"><%= analysis.extractedSkills ? analysis.extractedSkills.length : 0 %></span></td>
+              <td>
+                <% if (analysis.gapAnalysis && analysis.gapAnalysis.missingSkills && analysis.gapAnalysis.missingSkills.length) { %>
+                  <span class="badge-lux" style="background:rgba(200,120,100,0.08);color:#d4a08a;"><%= analysis.gapAnalysis.missingSkills.length %></span>
+                <% } else { %>
+                  <span class="badge-lux badge-success">✓</span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <a href="/report/<%= analysis._id %>" class="btn btn-success-lux btn-sm-lux">
+                  <i class="bi bi-download me-1"></i>PDF
+                </a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } else { %>
+  <div class="alert-lux alert-info">
+    <i class="bi bi-info-circle me-2"></i> No analyses found. Upload a syllabus on the Dashboard.
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

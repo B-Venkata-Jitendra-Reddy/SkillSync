@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillSync – Bridge the Gap</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0b0a0c;
+      color: #f0ece4;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* ===== PARTICLE CANVAS ===== */
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ===== HERO SECTION ===== */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .hero-content {
+      max-width: 900px;
+      animation: fadeUp 1.2s ease-out;
+    }
+    .hero .logo {
+      font-size: 4rem;
+      font-weight: 700;
+      color: #d4a853;
+      letter-spacing: -2px;
+      margin-bottom: 0.5rem;
+    }
+    .hero .logo i {
+      font-size: 3.5rem;
+      margin-right: 0.5rem;
+    }
+    .hero .tagline {
+      font-size: 1.8rem;
+      font-weight: 300;
+      margin-bottom: 1.5rem;
+      min-height: 3.5rem;
+    }
+    .hero .tagline .typed-cursor {
+      display: inline-block;
+      width: 3px;
+      background: #d4a853;
+      animation: blink 0.8s step-end infinite;
+      margin-left: 4px;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .hero .sub {
+      font-size: 1.1rem;
+      color: #a89f92;
+      margin-bottom: 2.5rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+    .btn-gold {
+      background: linear-gradient(145deg, #d4a853, #b8953a);
+      border: none;
+      color: #0b0a0c;
+      font-weight: 600;
+      padding: 0.8rem 2.5rem;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(212, 168, 83, 0.25);
+    }
+    .btn-gold:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 35px rgba(212, 168, 83, 0.4);
+      background: linear-gradient(145deg, #e0b85a, #c49a3f);
+      color: #0b0a0c;
+    }
+    .btn-outline-gold {
+      background: transparent;
+      border: 2px solid #d4a853;
+      color: #d4a853;
+      font-weight: 500;
+      padding: 0.8rem 2.5rem;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+    }
+    .btn-outline-gold:hover {
+      background: #d4a853;
+      color: #0b0a0c;
+    }
+    .auth-links {
+      margin-top: 2rem;
+      font-size: 0.95rem;
+      color: #a89f92;
+    }
+    .auth-links a {
+      color: #d4a853;
+      font-weight: 600;
+      margin: 0 0.5rem;
+      transition: color 0.2s;
+    }
+    .auth-links a:hover {
+      color: #e8c97a;
+    }
+
+    /* ===== FEATURES ===== */
+    .features {
+      position: relative;
+      z-index: 1;
+      padding: 4rem 2rem;
+      background: rgba(11, 10, 12, 0.85);
+      backdrop-filter: blur(8px);
+    }
+    .features .section-title {
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: #d4a853;
+      margin-bottom: 3rem;
+      text-align: center;
+    }
+    .feature-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 168, 83, 0.15);
+      border-radius: 20px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: all 0.4s;
+      height: 100%;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 0.8s forwards;
+      animation-delay: calc(0.15s * var(--i, 0));
+    }
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: #d4a853;
+      box-shadow: 0 12px 40px rgba(212, 168, 83, 0.08);
+    }
+    .feature-card .icon {
+      font-size: 2.8rem;
+      color: #d4a853;
+      margin-bottom: 1rem;
+    }
+    .feature-card h5 {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #f0ece4;
+    }
+    .feature-card p {
+      color: #a89f92;
+      font-size: 0.95rem;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .hero .logo { font-size: 2.8rem; }
+      .hero .tagline { font-size: 1.4rem; }
+      .hero .sub { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="logo"><i class="bi bi-stars"></i>SkillSync</div>
+    <div class="tagline" id="tagline">
+      <span id="typed-text"></span><span class="typed-cursor">|</span>
+    </div>
+    <p class="sub">
+      Upload your college syllabus and let AI reveal the gap between <strong>what you learn</strong> and <strong>what industry demands</strong>.<br>
+      Get a personalized roadmap and become job‑ready.
+    </p>
+    <div class="cta-group">
+      <a href="/get-started" class="btn-gold"><i class="bi bi-rocket-takeoff me-2"></i>Get Started</a>
+      <a href="/login" class="btn-outline-gold"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a>
+    </div>
+    <div class="auth-links">
+      New here? <a href="/register">Create account</a>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="how-it-works">
+  <div class="container">
+    <h2 class="section-title">How SkillSync Works</h2>
+    <div class="row g-4">
+      <div class="col-md-4" style="--i:0;">
+        <div class="feature-card">
+          <div class="icon"><i class="bi bi-cloud-upload"></i></div>
+          <h5>1. Upload Syllabus</h5>
+          <p>Upload your college syllabus (PDF or DOCX) – we accept any file.</p>
+        </div>
+      </div>
+      <div class="col-md-4" style="--i:1;">
+        <div class="feature-card">
+          <div class="icon"><i class="bi bi-magic"></i></div>
+          <h5>2. AI Gap Analysis</h5>
+          <p>Our AI extracts skills, compares with industry standards, and identifies gaps.</p>
+        </div>
+      </div>
+      <div class="col-md-4" style="--i:2;">
+        <div class="feature-card">
+          <div class="icon"><i class="bi bi-lightbulb"></i></div>
+          <h5>3. Get Roadmap</h5>
+          <p>Receive a detailed, step‑by‑step roadmap and must‑learn technologies to get job‑ready.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Particles (unchanged)
+  (function() {
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    const NUM_PARTICLES = 80;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.5;
+        this.speedY = (Math.random() - 0.5) * 0.5;
+        this.opacity = Math.random() * 0.6 + 0.2;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > width) this.speedX *= -1;
+        if (this.y < 0 || this.y > height) this.speedY *= -1;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 168, 83, ${this.opacity})`;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < NUM_PARTICLES; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 150) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(212, 168, 83, ${0.08 * (1 - dist/150)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+  })();
+
+  // Typing effect
+  (function() {
+    const text = "College Curriculum vs. Industry Skills";
+    const element = document.getElementById('typed-text');
+    let index = 0;
+    let isDeleting = false;
+
+    function type() {
+      const current = text.substring(0, index);
+      element.textContent = current;
+      if (!isDeleting) {
+        if (index < text.length) {
+          index++;
+          setTimeout(type, 50);
+        } else {
+          isDeleting = true;
+          setTimeout(type, 2000);
+        }
+      } else {
+        if (index > 0) {
+          index--;
+          setTimeout(type, 30);
+        } else {
+          isDeleting = false;
+          setTimeout(type, 500);
+        }
+      }
+    }
+    type();
+  })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
