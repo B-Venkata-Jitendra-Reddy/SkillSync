@@ -1,0 +1,321 @@
+<%- include('partials/header') %>
+
+<div class="mb-4">
+  <h1 class="section-title">
+    Personalized <span class="highlight">Learning Roadmap</span>
+  </h1>
+  <p class="section-sub">
+    Turn your missing skills into an actionable career learning plan.
+  </p>
+</div>
+
+<% if (error) { %>
+  <div class="alert-lux alert-danger mb-4">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <%= error %>
+  </div>
+<% } %>
+
+
+<!-- Career Card -->
+<div class="card-lux mb-4">
+  <div class="card-title">
+    <span class="icon"><i class="bi bi-briefcase"></i></span>
+    Your Career Goal
+  </div>
+
+  <h4><%= analysis.targetJobRole %></h4>
+
+  <p class="text-muted-lux">Skills identified for improvement</p>
+
+  <% (analysis.gapAnalysis?.missingSkills || []).forEach(skill => { %>
+    <span class="tag tag-missing"><%= skill %></span>
+  <% }); %>
+</div>
+
+
+<!-- Duration Selection -->
+<div class="card-lux mb-4">
+  <div class="card-title">
+    <span class="icon"><i class="bi bi-calendar-week"></i></span>
+    Generate Your Learning Plan
+  </div>
+
+  <p class="text-muted-lux">
+    Select a learning duration for your career goal.
+  </p>
+
+  <form
+    id="roadmapForm"
+    action="/roadmap/<%= analysis._id %>/generate"
+    method="POST"
+  >
+
+    <div class="row g-3 mb-4">
+      <% [30, 60, 90].forEach((days, index) => { %>
+        <div class="col-md-4">
+          <label class="roadmap-duration-card"
+                 for="duration<%= days %>">
+
+            <input
+              type="radio"
+              name="durationDays"
+              id="duration<%= days %>"
+              value="<%= days %>"
+              <%= index === 1 ? 'checked' : '' %>
+              required
+            >
+
+            <div class="duration-number"><%= days %></div>
+            <div class="duration-label">Day Learning Plan</div>
+            <small><%= ({30:5,60:9,90:13})[days] %> Weeks</small>
+          </label>
+        </div>
+      <% }); %>
+    </div>
+
+    <button
+      type="submit"
+      class="btn btn-primary w-100"
+      id="roadmapButton"
+    >
+      <i class="bi bi-magic me-2"></i>
+      Generate My Learning Roadmap
+    </button>
+
+    <div id="roadmapLoading"
+         class="text-center mt-3"
+         style="display:none;"
+         aria-live="polite">
+      <div class="spinner-border spinner-border-sm me-2"></div>
+      Creating your personalized learning roadmap...
+    </div>
+
+  </form>
+</div>
+
+
+<!-- Previously Generated Roadmaps -->
+<% if (roadmaps.length) { %>
+  <div class="card-lux mb-4">
+    <div class="card-title">
+      <span class="icon"><i class="bi bi-clock-history"></i></span>
+      Previous Learning Roadmaps
+    </div>
+
+    <% roadmaps.forEach(item => { %>
+      <div class="d-flex justify-content-between align-items-center
+                  border-bottom py-3">
+
+        <div>
+          <strong><%= item.durationDays %>-Day Roadmap</strong>
+          <div class="text-muted-lux small">
+            <%= new Date(item.createdAt).toLocaleDateString() %>
+          </div>
+        </div>
+
+        <a
+          href="/roadmap/<%= analysis._id %>?roadmapId=<%= item._id %>"
+          class="btn btn-success-lux btn-sm-lux"
+        >
+          View Roadmap
+        </a>
+      </div>
+    <% }); %>
+  </div>
+<% } %>
+
+
+<!-- Selected Roadmap -->
+<% if (selectedRoadmap) { %>
+
+  <div class="card-lux mb-4">
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-2">
+
+      <div>
+        <h3 class="section-title">
+          Your <span class="highlight">
+            <%= selectedRoadmap.durationDays %>-Day Plan
+          </span>
+        </h3>
+
+        <p class="text-muted-lux">
+          <%= selectedRoadmap.targetJobRole %>
+        </p>
+      </div>
+
+      <span class="badge-lux badge-success">
+        <%= selectedRoadmap.weeklyPlan.length %> Weeks
+      </span>
+    </div>
+
+    <p class="recommendation-content">
+      <%= selectedRoadmap.overview %>
+    </p>
+  </div>
+
+
+  <!-- Weekly Plans -->
+  <% selectedRoadmap.weeklyPlan.forEach(week => { %>
+
+    <div class="card-lux mb-4">
+
+      <div class="d-flex justify-content-between
+                  align-items-center mb-3">
+
+        <h4>Week <%= week.weekNumber %></h4>
+
+        <span class="badge-lux badge-gold">
+          Learning Plan
+        </span>
+      </div>
+
+      <h5><%= week.title %></h5>
+
+      <!-- Focus Skills -->
+      <div class="mb-4">
+        <h6><i class="bi bi-lightbulb me-2"></i>Focus Skills</h6>
+
+        <% week.focusSkills.forEach(skill => { %>
+          <span class="tag tag-gold"><%= skill %></span>
+        <% }); %>
+      </div>
+
+      <!-- Goals -->
+      <div class="mb-4">
+        <h6><i class="bi bi-bullseye me-2"></i>Learning Goals</h6>
+
+        <ul>
+          <% week.learningGoals.forEach(goal => { %>
+            <li class="mb-2"><%= goal %></li>
+          <% }); %>
+        </ul>
+      </div>
+
+      <!-- Tasks -->
+      <div class="mb-4">
+        <h6><i class="bi bi-list-check me-2"></i>Practical Tasks</h6>
+
+        <ul>
+          <% week.tasks.forEach(task => { %>
+            <li class="mb-2"><%= task %></li>
+          <% }); %>
+        </ul>
+      </div>
+
+      <!-- Project -->
+      <div class="p-3 rounded mb-4"
+           style="background:rgba(0,128,119,0.07);
+                  border:1px solid rgba(0,128,119,0.2);">
+
+        <h6>
+          <i class="bi bi-code-square me-2"></i>
+          Weekly Practical Project
+        </h6>
+
+        <h5><%= week.project.title %></h5>
+
+        <p><%= week.project.description %></p>
+
+        <strong>Expected Deliverables</strong>
+
+        <ul class="mt-2">
+          <% week.project.deliverables.forEach(item => { %>
+            <li class="mb-1"><%= item %></li>
+          <% }); %>
+        </ul>
+      </div>
+
+      <!-- Resources -->
+      <% if (week.resources.length) { %>
+        <div>
+          <h6>
+            <i class="bi bi-book me-2"></i>
+            Recommended Resources
+          </h6>
+
+          <% week.resources.forEach(resource => { %>
+            <div class="mb-2">
+              <i class="bi bi-journal-bookmark text-success me-2"></i>
+              <strong><%= resource.name %></strong>
+              <small class="text-muted-lux">
+                (<%= resource.type %>)
+              </small>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+
+    </div>
+
+  <% }); %>
+
+<% } %>
+
+
+<style>
+  .roadmap-duration-card {
+    display: block;
+    padding: 22px 12px;
+    text-align: center;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    height: 100%;
+  }
+
+  .roadmap-duration-card:hover {
+    border-color: #008077;
+    transform: translateY(-3px);
+  }
+
+  .roadmap-duration-card:has(input:checked) {
+    border: 2px solid #008077;
+    background: rgba(0,128,119,0.08);
+  }
+
+  .roadmap-duration-card input {
+    accent-color: #008077;
+  }
+
+  .duration-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #008077;
+    margin-top: 8px;
+  }
+
+  .duration-label {
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+</style>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('roadmapForm');
+  const button = document.getElementById('roadmapButton');
+  const loading = document.getElementById('roadmapLoading');
+
+  if (!form) return;
+
+  form.addEventListener('submit', event => {
+    if (!form.checkValidity()) return;
+
+    if (form.dataset.submitting === 'true') {
+      event.preventDefault();
+      return;
+    }
+
+    form.dataset.submitting = 'true';
+    button.disabled = true;
+    button.innerHTML = 'Generating Roadmap...';
+    loading.style.display = 'block';
+  });
+});
+</script>
+
+<%- include('partials/footer') %>

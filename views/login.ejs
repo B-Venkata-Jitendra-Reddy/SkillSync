@@ -1,36 +1,40 @@
 <%- include('partials/header') %>
 
-<div class="row justify-content-center align-items-center min-vh-75">
-  <div class="col-md-6 col-lg-4">
-    <div class="card-lux">
-      <div style="text-align:center;margin-bottom:1.8rem;">
-        <div style="font-size:2.2rem;font-weight:300;letter-spacing:-0.03em;color:var(--text-primary);">
-          Skill<span style="color:var(--gold);font-weight:500;">Sync</span>
+  <div class="row justify-content-center align-items-center min-vh-75">
+    <div class="col-md-6 col-lg-4">
+      <div class="card-lux">
+        <div style="text-align:center;margin-bottom:1.8rem;">
+          <div style="font-size:2.2rem;font-weight:300;letter-spacing:-0.03em;color:var(--text-primary);">
+            Skill<span style="color:var(--gold);font-weight:500;">Sync</span>
+          </div>
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">Sign in to your account</div>
         </div>
-        <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">Sign in to your account</div>
+
+        <% if (error) { %>
+          <div class="alert-lux alert-danger">
+            <%= error %>
+          </div>
+          <% } %>
+
+            <form method="POST" action="/login">
+              <div class="mb-3">
+                <label class="form-label-lux">Email address</label>
+                <input type="email" class="form-control-lux" name="email" required autofocus autocomplete="email">
+                <!-- <input type="email" class="form-control-lux" name="email" required autofocus> -->
+              </div>
+              <div class="mb-3">
+                <label class="form-label-lux">Password</label>
+                <input type="password" class="form-control-lux" name="password" required autocomplete="current-password">
+                <!-- <input type="password" class="form-control-lux" name="password" required> -->
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Sign In</button>
+            </form>
+
+            <p class="mt-4 text-center" style="font-size:0.85rem;color:var(--text-muted);">
+              Don't have an account? <a href="/register" style="color:var(--gold);text-decoration:none;">Register</a>
+            </p>
       </div>
-
-      <% if (error) { %>
-        <div class="alert-lux alert-danger"><%= error %></div>
-      <% } %>
-
-      <form method="POST" action="/login">
-        <div class="mb-3">
-          <label class="form-label-lux">Email address</label>
-          <input type="email" class="form-control-lux" name="email" required autofocus>
-        </div>
-        <div class="mb-3">
-          <label class="form-label-lux">Password</label>
-          <input type="password" class="form-control-lux" name="password" required>
-        </div>
-        <button type="submit" class="btn btn-primary w-100">Sign In</button>
-      </form>
-
-      <p class="mt-4 text-center" style="font-size:0.85rem;color:var(--text-muted);">
-        Don't have an account? <a href="/register" style="color:var(--gold);text-decoration:none;">Register</a>
-      </p>
     </div>
   </div>
-</div>
 
-<%- include('partials/footer') %>
+  <%- include('partials/footer') %>

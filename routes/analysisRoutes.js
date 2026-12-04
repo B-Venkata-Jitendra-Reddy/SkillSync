@@ -1,117 +1,82 @@
-const express = require('express');
-const router = express.Router();
-const bcrypt = require('bcryptjs');
-const User = require('../models/User');
-const { getDashboard, postAnalyze, getHistory, downloadReport } = require('../controllers/analysisController');
-const { isAuthenticated } = require('../middleware/auth');
-const { upload } = require('../middleware/upload');
+const express = require('express')
+const router = express.Router()
+const {
+  getDashboard,
+  postAnalyze,
+  getHistory,
+  downloadReport
+} = require('../controllers/analysisController')
+const {
+  getProfile,
+  updateProfile
+} = require('../controllers/profileController')
+const { isAuthenticated } = require('../middleware/auth')
+const {
+  getRoadmapPage,
+  generateRoadmap
+} = require('../controllers/roadmapController')
+const { upload } = require('../middleware/upload')
 
-// ===== LANDING PAGE =====
+
+// Public landing page.
 router.get('/', (req, res) => {
-  res.render('index', { title: 'SkillSync' });
-});
+  res.render('index', { title: 'SkillSync' })
+})
 
-// ===== GET STARTED =====
 router.get('/get-started', (req, res) => {
-  if (req.session && req.session.user) {
-    return res.redirect('/dashboard');
-  }
-  res.redirect('/login');
-});
+  res.redirect(req.session?.user ? '/dashboard' : '/login')
+})
 
-// ===== PROTECTED ROUTES =====
-router.get('/dashboard', isAuthenticated, getDashboard);
-router.post('/analyze', isAuthenticated, upload.single('syllabus'), postAnalyze);
-router.get('/history', isAuthenticated, getHistory);
-router.get('/report/:id', isAuthenticated, downloadReport);
+// Protected application routes.
+router.get('/dashboard', isAuthenticated, getDashboard)
 
-// ===== PROFILE =====
-router.get('/profile', isAuthenticated, (req, res) => {
-  res.render('profile', {
-    title: 'My Profile',
-    user: req.session.user,
-    error: null,
-    success: null
-  });
-});
+router.post('/analyze', isAuthenticated, upload.single('syllabus'), postAnalyze)
 
-router.post('/profile/update', isAuthenticated, async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-    const userId = req.session.user.id;
-    const user = await User.findById(userId);
+router.get('/history', isAuthenticated, getHistory)
 
-    if (!user) {
-      return res.status(404).render('profile', {
-        title: 'My Profile',
-        error: 'User not found',
-        success: null,
-        user: req.session.user
-      });
-    }
+router.get('/report/:id', isAuthenticated, downloadReport)
 
-    // Update name and email
-    if (name) user.name = name.trim();
-    if (email) user.email = email.trim().toLowerCase();
+// ===================================
+// FEATURE 2: LEARNING ROADMAP ROUTES
+// ===================================
 
-    // Update password if provided
-    if (password) {
-      if (password.length < 6) {
-        return res.render('profile', {
-          title: 'My Profile',
-          error: 'Password must be at least 6 characters',
-          success: null,
-          user: req.session.user
-        });
-      }
-      const salt = await bcrypt.genSalt(10);
-      user.password = await bcrypt.hash(password, salt);
-    }
+router.get(
+  '/roadmap/:analysisId',
+  isAuthenticated,
+  getRoadmapPage
+);
 
-    await user.save();
+router.post(
+  '/roadmap/:analysisId/generate',
+  isAuthenticated,
+  generateRoadmap
+);
 
-    // Update session
-    req.session.user.name = user.name;
-    req.session.user.email = user.email;
+// Profile routes.
+router.get('/profile', isAuthenticated, getProfile)
 
-    res.render('profile', {
-      title: 'My Profile',
-      success: 'Profile updated successfully!',
-      error: null,
-      user: req.session.user
-    });
-  } catch (err) {
-    console.error('Profile update error:', err);
-    res.render('profile', {
-      title: 'My Profile',
-      error: 'Failed to update profile. Please try again.',
-      success: null,
-      user: req.session.user
-    });
-  }
-});
+router.post('/profile/update', isAuthenticated, updateProfile)
 
-module.exports = router;
-
+module.exports = router
 
 // const express = require('express');
 // const router = express.Router();
+// const bcrypt = require('bcryptjs');
+// const User = require('../models/User');
 // const { getDashboard, postAnalyze, getHistory, downloadReport } = require('../controllers/analysisController');
 // const { isAuthenticated } = require('../middleware/auth');
 // const { upload } = require('../middleware/upload');
 
-// // ===== LANDING PAGE (always shown, no redirect) =====
+// // ===== LANDING PAGE =====
 // router.get('/', (req, res) => {
 //   res.render('index', { title: 'SkillSync' });
 // });
 
-// // ===== GET STARTED – check login status =====
+// // ===== GET STARTED =====
 // router.get('/get-started', (req, res) => {
-//   // If already logged in, go to dashboard
 //   if (req.session && req.session.user) {
 //     return res.redirect('/dashboard');
 //   }
-//   // Otherwise, go to login page
 //   res.redirect('/login');
 // });
 
@@ -120,5 +85,71 @@ module.exports = router;
 // router.post('/analyze', isAuthenticated, upload.single('syllabus'), postAnalyze);
 // router.get('/history', isAuthenticated, getHistory);
 // router.get('/report/:id', isAuthenticated, downloadReport);
+
+// // ===== PROFILE =====
+// router.get('/profile', isAuthenticated, (req, res) => {
+//   res.render('profile', {
+//     title: 'My Profile',
+//     user: req.session.user,
+//     error: null,
+//     success: null
+//   });
+// });
+
+// router.post('/profile/update', isAuthenticated, async (req, res) => {
+//   try {
+//     const { name, email, password } = req.body;
+//     const userId = req.session.user.id;
+//     const user = await User.findById(userId);
+
+//     if (!user) {
+//       return res.status(404).render('profile', {
+//         title: 'My Profile',
+//         error: 'User not found',
+//         success: null,
+//         user: req.session.user
+//       });
+//     }
+
+//     // Update name and email
+//     if (name) user.name = name.trim();
+//     if (email) user.email = email.trim().toLowerCase();
+
+//     // Update password if provided
+//     if (password) {
+//       if (password.length < 6) {
+//         return res.render('profile', {
+//           title: 'My Profile',
+//           error: 'Password must be at least 6 characters',
+//           success: null,
+//           user: req.session.user
+//         });
+//       }
+//       const salt = await bcrypt.genSalt(10);
+//       user.password = await bcrypt.hash(password, salt);
+//     }
+
+//     await user.save();
+
+//     // Update session
+//     req.session.user.name = user.name;
+//     req.session.user.email = user.email;
+
+//     res.render('profile', {
+//       title: 'My Profile',
+//       success: 'Profile updated successfully!',
+//       error: null,
+//       user: req.session.user
+//     });
+//   } catch (err) {
+//     console.error('Profile update error:', err);
+//     res.render('profile', {
+//       title: 'My Profile',
+//       error: 'Failed to update profile. Please try again.',
+//       success: null,
+//       user: req.session.user
+//     });
+//   }
+// });
 
 // module.exports = router;
