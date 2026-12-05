@@ -1,5 +1,5 @@
-const mongoose = require('mongoose');
-const { JOB_ROLES } = require('../config/jobRoles');
+const mongoose = require('mongoose')
+const { JOB_ROLES } = require('../config/jobRoles')
 
 const analysisSchema = new mongoose.Schema(
   {
@@ -31,27 +31,57 @@ const analysisSchema = new mongoose.Schema(
     },
 
     extractedSkills: {
-      type: [{
-        type: String,
-        trim: true
-      }],
+      type: [
+        {
+          type: String,
+          trim: true
+        }
+      ],
       default: []
     },
 
     industrySkills: {
-      type: [{
-        type: String,
-        trim: true
-      }],
+      type: [
+        {
+          type: String,
+          trim: true
+        }
+      ],
+      default: []
+    },
+
+    industrySkillPriorities: {
+      type: [
+        {
+          skill: {
+            type: String,
+            required: true,
+            trim: true
+          },
+          priority: {
+            type: String,
+            enum: ['High', 'Medium', 'Low'],
+            required: true
+          },
+          reason: {
+            type: String,
+            default: '',
+            trim: true,
+            maxlength: 300
+          }
+        }
+      ],
       default: []
     },
 
     gapAnalysis: {
       missingSkills: {
-        type: [{
-          type: String,
-          trim: true
-        }],
+        type: [
+          {
+            type: String,
+            trim: true
+          }
+        ],
         default: []
       },
 
@@ -69,17 +99,15 @@ const analysisSchema = new mongoose.Schema(
   {
     timestamps: true
   }
-);
+)
 
 // Optimized user history queries.
 analysisSchema.index({
   user: 1,
   createdAt: -1
-});
+})
 
-module.exports = mongoose.model('Analysis', analysisSchema);
-
-
+module.exports = mongoose.model('Analysis', analysisSchema)
 
 // const mongoose = require('mongoose');
 

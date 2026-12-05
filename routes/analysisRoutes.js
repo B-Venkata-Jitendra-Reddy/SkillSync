@@ -15,8 +15,18 @@ const {
   getRoadmapPage,
   generateRoadmap
 } = require('../controllers/roadmapController')
+const {
+  getJobDescriptionPage,
+  analyzeJobDescription
+} = require('../controllers/jobDescriptionController')
+const {
+  getSkillProgressPage,
+  addSkill,
+  updateSkillStatus,
+  deleteSkill
+} = require('../controllers/skillProgressController')
+const { getCoveragePage } = require('../controllers/coverageController')
 const { upload } = require('../middleware/upload')
-
 
 // Public landing page.
 router.get('/', (req, res) => {
@@ -39,18 +49,58 @@ router.get('/report/:id', isAuthenticated, downloadReport)
 // ===================================
 // FEATURE 2: LEARNING ROADMAP ROUTES
 // ===================================
+router.get('/roadmap/:analysisId', isAuthenticated, getRoadmapPage)
 
+// ===================================
+// FEATURE 3: CURRICULUM COVERAGE SCORE
+// ===================================
+router.get('/coverage/:analysisId', isAuthenticated, getCoveragePage)
+
+// ===================================
+// FEATURE 4: JOB DESCRIPTION ANALYZER
+// ===================================
 router.get(
-  '/roadmap/:analysisId',
+  '/job-description/:analysisId',
   isAuthenticated,
-  getRoadmapPage
-);
+  getJobDescriptionPage
+)
 
 router.post(
-  '/roadmap/:analysisId/generate',
+  '/job-description/:analysisId/analyze',
   isAuthenticated,
-  generateRoadmap
-);
+  analyzeJobDescription
+)
+
+// ===================================
+// FEATURE 5: SKILL PROGRESS TRACKER
+// ===================================
+router.get(
+  '/skill-progress',
+  isAuthenticated,
+  getSkillProgressPage
+)
+
+router.post(
+  '/skill-progress/add',
+  isAuthenticated,
+  addSkill
+)
+
+router.post(
+  '/skill-progress/:skillId/status',
+  isAuthenticated,
+  updateSkillStatus
+)
+
+router.post(
+  '/skill-progress/:skillId/delete',
+  isAuthenticated,
+  deleteSkill
+)
+
+
+
+router.post('/roadmap/:analysisId/generate', isAuthenticated, generateRoadmap)
 
 // Profile routes.
 router.get('/profile', isAuthenticated, getProfile)

@@ -1,0 +1,366 @@
+<%- include('partials/header') %>
+
+    <div class="mb-4">
+        <h1 class="section-title">
+            Curriculum <span class="highlight">Coverage Score</span>
+        </h1>
+        <p class="section-sub">
+            Understand how well your syllabus prepares you for your selected career.
+        </p>
+    </div>
+
+    <!-- Career Information -->
+    <div class="card-lux mb-4">
+        <div class="card-title">
+            <i class="bi bi-briefcase me-2"></i>
+            Analysis Overview
+        </div>
+
+        <h4>
+            <%= analysis.targetJobRole %>
+        </h4>
+
+        <p class="text-muted-lux mb-2">
+            Syllabus: <%= analysis.fileName %>
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+            <span class="tag tag-gold">
+                <%= coverage.totalExtractedSkills %> Extracted Skills
+            </span>
+
+            <span class="tag tag-gold">
+                <%= coverage.totalIndustrySkills %> Industry Skills
+            </span>
+
+            <span class="tag tag-missing">
+                <%= coverage.totalMissingSkills %> Skill Gaps
+            </span>
+        </div>
+    </div>
+
+    <!-- Score Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card-lux score-card">
+                <div class="score-label">Syllabus Coverage</div>
+
+                <div class="score-number">
+                    <%= coverage.syllabusCoverage %>%
+                </div>
+
+                <div class="progress score-progress">
+                    <!-- <div class="progress-bar" role="progressbar" style="width: <%= coverage.syllabusCoverage %>%"
+                        aria-valuenow="<%= coverage.syllabusCoverage %>" aria-valuemin="0" aria-valuemax="100">
+                    </div> -->
+                    <div class="progress-bar" role="progressbar"
+                        style="--score-width: <%= coverage.syllabusCoverage %>%"
+                        aria-valuenow="<%= coverage.syllabusCoverage %>" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+
+                <p class="text-muted-lux small mt-3">
+                    <%= coverage.coveredIndustrySkills.length %> of
+                        <%= coverage.totalIndustrySkills %>
+                            industry skills are covered.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-lux score-card">
+                <div class="score-label">Industry Alignment</div>
+
+                <div class="score-number">
+                    <%= coverage.industryAlignment %>%
+                </div>
+
+                <div class="progress score-progress">
+                    <!-- <div class="progress-bar" role="progressbar" style="width: <%= coverage.industryAlignment %>%"
+                        aria-valuenow="<%= coverage.industryAlignment %>" aria-valuemin="0" aria-valuemax="100">
+                    </div> -->
+                    <div class="progress-bar" role="progressbar"
+                        style="--score-width: <%= coverage.industryAlignment %>%"
+                        aria-valuenow="<%= coverage.industryAlignment %>" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+
+                <p class="text-muted-lux small mt-3">
+                    <%= coverage.relevantSyllabusSkills.length %> of
+                        <%= coverage.totalExtractedSkills %>
+                            extracted skills match industry skills.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-lux score-card">
+                <div class="score-label">Skill Priority Coverage</div>
+
+                <% if (coverage.skillPriorityScore !==null) { %>
+
+                    <div class="score-number">
+                        <%= coverage.skillPriorityScore %>%
+                    </div>
+
+                    <div class="progress score-progress">
+                        <!-- <div class="progress-bar" role="progressbar" style="width: <%= coverage.skillPriorityScore %>%"
+                            aria-valuenow="<%= coverage.skillPriorityScore %>" aria-valuemin="0" aria-valuemax="100">
+                        </div> -->
+                        <div class="progress-bar" role="progressbar"
+                            style="--score-width: <%= coverage.skillPriorityScore %>%"
+                            aria-valuenow="<%= coverage.skillPriorityScore %>" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+
+                    <p class="text-muted-lux small mt-3">
+                        Weighted coverage of high-, medium- and low-priority skills.
+                    </p>
+
+                    <% } else { %>
+
+                        <div class="score-unavailable">N/A</div>
+
+                        <p class="text-muted-lux small mt-3">
+                            Priority information is not available for this older analysis.
+                            Upload and analyze the syllabus again to calculate this score.
+                        </p>
+
+                        <% } %>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Calculation Explanation -->
+    <div class="card-lux mb-4">
+        <div class="card-title">
+            <i class="bi bi-calculator me-2"></i>
+            How Are These Scores Calculated?
+        </div>
+
+        <div class="calculation-item">
+            <h6>1. Syllabus Coverage</h6>
+            <p>
+                Percentage of identified industry skills that are already covered
+                by the syllabus.
+            </p>
+            <code>
+      (Covered Industry Skills / Total Industry Skills) × 100
+    </code>
+        </div>
+
+        <hr>
+
+        <div class="calculation-item">
+            <h6>2. Industry Alignment</h6>
+            <p>
+                Percentage of extracted syllabus skills that match the
+                selected career's industry skill list.
+            </p>
+            <code>
+      (Industry-Relevant Syllabus Skills / Total Extracted Skills) × 100
+    </code>
+        </div>
+
+        <hr>
+
+        <div class="calculation-item">
+            <h6>3. Skill Priority Coverage</h6>
+            <p>
+                Coverage calculated using priority weights. High-priority skills
+                contribute more than medium- and low-priority skills.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-dark table-sm">
+                    <thead>
+                        <tr>
+                            <th>Priority</th>
+                            <th>Weight</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>High</td>
+                            <td>3</td>
+                        </tr>
+                        <tr>
+                            <td>Medium</td>
+                            <td>2</td>
+                        </tr>
+                        <tr>
+                            <td>Low</td>
+                            <td>1</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <code>
+      (Covered Priority Weight / Total Priority Weight) × 100
+    </code>
+        </div>
+    </div>
+
+    <!-- Covered Skills -->
+    <div class="card-lux mb-4">
+        <div class="card-title">
+            <i class="bi bi-check-circle me-2"></i>
+            Covered Industry Skills
+        </div>
+
+        <% if (coverage.coveredIndustrySkills.length) { %>
+            <% coverage.coveredIndustrySkills.forEach(skill=> { %>
+                <span class="tag tag-success">
+                    <%= skill %>
+                </span>
+                <% }) %>
+                    <% } else { %>
+                        <p class="text-muted-lux">No covered industry skills identified.</p>
+                        <% } %>
+    </div>
+
+    <!-- Missing Skills -->
+    <div class="card-lux mb-4">
+        <div class="card-title">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            Missing or Underrepresented Skills
+        </div>
+
+        <% if (coverage.missingSkills.length) { %>
+            <% coverage.missingSkills.forEach(skill=> { %>
+                <span class="tag tag-missing">
+                    <%= skill %>
+                </span>
+                <% }) %>
+                    <% } else { %>
+                        <p class="text-muted-lux">No skill gaps identified.</p>
+                        <% } %>
+    </div>
+
+    <!-- Priority Breakdown -->
+    <div class="card-lux mb-4">
+        <div class="card-title">
+            <i class="bi bi-flag me-2"></i>
+            Industry Skill Priority Breakdown
+        </div>
+
+        <% if (coverage.hasCompletePriorities) { %>
+
+            <% ['High', 'Medium' , 'Low' ].forEach(priority=> { %>
+                <div class="priority-section mb-3">
+
+                    <h6>
+                        <%= priority %> Priority
+                    </h6>
+
+                    <% if (coverage.priorityBreakdown[priority].length) { %>
+
+                        <% coverage.priorityBreakdown[priority].forEach(item=> { %>
+                            <div class="priority-item">
+                                <div class="d-flex justify-content-between flex-wrap gap-2">
+                                    <strong>
+                                        <%= item.skill %>
+                                    </strong>
+                                    <span class="text-muted-lux small">
+                                        Weight:
+                                        <%= priority==='High' ? 3 : priority==='Medium' ? 2 : 1 %>
+                                    </span>
+                                </div>
+
+                                <p class="text-muted-lux small mb-2">
+                                    <%= item.reason %>
+                                </p>
+                            </div>
+                            <% }) %>
+
+                                <% } else { %>
+                                    <p class="text-muted-lux small">No skills in this category.</p>
+                                    <% } %>
+
+                </div>
+                <% }) %>
+
+                    <% } else { %>
+
+                        <p class="text-muted-lux">
+                            Priority details are unavailable for this analysis.
+                            Re-upload the syllabus and run a new analysis to generate
+                            priority classifications.
+                        </p>
+
+                        <% } %>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="/dashboard" class="btn btn-success-lux">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
+        </a>
+
+        <a href="/roadmap/<%= analysis._id %>" class="btn btn-primary">
+            <i class="bi bi-map me-2"></i>
+            View Learning Roadmap
+        </a>
+    </div>
+
+    <style>
+        .score-card {
+            height: 100%;
+            text-align: center;
+        }
+
+        .score-label {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .score-number {
+            color: #008077;
+            font-size: 2.7rem;
+            font-weight: 700;
+            margin: 14px 0;
+        }
+
+        .score-unavailable {
+            font-size: 2.3rem;
+            font-weight: 700;
+            margin: 14px 0;
+            color: var(--text-muted);
+        }
+
+        .score-progress {
+            height: 9px;
+            background: rgba(128, 128, 128, 0.18);
+        }
+
+        .score-progress .progress-bar {
+            background: #008077;
+            width: var(--score-width, 0%);
+            transition: width 0.8s ease-in-out;
+        }
+
+        .calculation-item {
+            padding: 12px 0;
+        }
+
+        .calculation-item code {
+            display: inline-block;
+            white-space: normal;
+            color: #008077;
+            background: rgba(0, 128, 119, 0.08);
+            padding: 10px;
+            border-radius: 7px;
+        }
+
+        .priority-item {
+            padding: 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            margin-bottom: 9px;
+        }
+    </style>
+
+    <%- include('partials/footer') %>

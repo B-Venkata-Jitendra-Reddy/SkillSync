@@ -85,15 +85,12 @@ const getDashboard = async (req, res, next) => {
   }
 }
 
-
 const postAnalyze = async (req, res, next) => {
-  const file = req.file;
+  const file = req.file
 
   try {
     // Validate the selected career role.
-    const targetJobRole = String(
-      req.body.targetJobRole || ''
-    ).trim();
+    const targetJobRole = String(req.body.targetJobRole || '').trim()
 
     if (!JOB_ROLE_SET.has(targetJobRole)) {
       return res.status(400).render('dashboard', {
@@ -103,7 +100,7 @@ const postAnalyze = async (req, res, next) => {
         targetJobRole: '',
         error: 'Please select a valid target job role.',
         success: null
-      });
+      })
     }
 
     if (!file) {
@@ -114,19 +111,13 @@ const postAnalyze = async (req, res, next) => {
         targetJobRole,
         error: 'Please select a PDF or DOCX file.',
         success: null
-      });
+      })
     }
 
-    const extension = path.extname(
-      file.originalname
-    ).toLowerCase();
+    const extension = path.extname(file.originalname).toLowerCase()
 
     const fileType =
-      extension === '.pdf'
-        ? 'pdf'
-        : extension === '.docx'
-          ? 'docx'
-          : null;
+      extension === '.pdf' ? 'pdf' : extension === '.docx' ? 'docx' : null
 
     if (!fileType) {
       return res.status(400).render('dashboard', {
@@ -136,14 +127,11 @@ const postAnalyze = async (req, res, next) => {
         targetJobRole,
         error: 'Only PDF and DOCX documents are supported.',
         success: null
-      });
+      })
     }
 
     // Validate uploaded file signature.
-    const validSignature = await validateFileSignature(
-      file.path,
-      fileType
-    );
+    const validSignature = await validateFileSignature(file.path, fileType)
 
     if (!validSignature) {
       return res.status(400).render('dashboard', {
@@ -153,46 +141,42 @@ const postAnalyze = async (req, res, next) => {
         targetJobRole,
         error: 'The uploaded file is invalid or corrupted.',
         success: null
-      });
+      })
     }
 
     // Extract syllabus content.
     const extractedText =
       fileType === 'pdf'
         ? await parsePDF(file.path)
-        : await parseDOCX(file.path);
+        : await parseDOCX(file.path)
 
     if (extractedText.length > 200000) {
-      throw new Error(
-        'The extracted document is too large to process.'
-      );
+      throw new Error('The extracted document is too large to process.')
     }
 
     // Perform role-specific AI analysis.
-    const aiResult = await analyzeWithGemini(
-      extractedText,
-      targetJobRole
-    );
+    const aiResult = await analyzeWithGemini(extractedText, targetJobRole)
 
-    const parsedResult = JSON.parse(aiResult);
+    const parsedResult = JSON.parse(aiResult)
 
     // Save the analysis in MongoDB.
     const analysis = await Analysis.create({
       user: req.session.user.id,
 
-      fileName: path.basename(
-        file.originalname
-      ).slice(0, 200),
+      fileName: path.basename(file.originalname).slice(0, 200),
 
       fileType,
       targetJobRole,
 
       extractedSkills: parsedResult.extractedSkills,
       industrySkills: parsedResult.industrySkills,
+
+      industrySkillPriorities: parsedResult.industrySkillPriorities,
+
       gapAnalysis: parsedResult.gapAnalysis,
 
       fullResult: JSON.stringify(parsedResult)
-    });
+    })
 
     // Remember the student's last selected role.
     // Preference failure should not invalidate a saved analysis.
@@ -204,11 +188,8 @@ const postAnalyze = async (req, res, next) => {
         }
       }
     ).catch(error => {
-      console.error(
-        'Could not save preferred career role:',
-        error.message
-      );
-    });
+      console.error('Could not save preferred career role:', error.message)
+    })
 
     res.render('dashboard', {
       title: 'Dashboard',
@@ -220,38 +201,30 @@ const postAnalyze = async (req, res, next) => {
 
       success:
         'Your role-specific syllabus analysis was completed successfully.'
-    });
-
+    })
   } catch (error) {
-    console.error(
-      'Analysis failed:',
-      error.message
-    );
+    console.error('Analysis failed:', error.message)
 
     res.status(500).render('dashboard', {
       title: 'Dashboard',
       analysis: null,
       jobRoles: JOB_ROLES,
 
-      targetJobRole: String(
-        req.body.targetJobRole || ''
-      ),
+      targetJobRole: String(req.body.targetJobRole || ''),
 
       error: error.message.startsWith('AI analysis failed')
         ? 'AI analysis is temporarily unavailable. Please try again.'
         : error.message,
 
       success: null
-    });
-
+    })
   } finally {
     // Always clean up uploaded files.
     if (file?.path) {
-      await removeFile(file.path);
+      await removeFile(file.path)
     }
   }
-};
-
+}
 
 const getHistory = async (req, res, next) => {
   try {

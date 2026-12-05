@@ -1,0 +1,345 @@
+
+<%- include('partials/header') %>
+
+<div class="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h1 class="section-title">
+      Skill <span class="highlight">Progress Tracker</span>
+    </h1>
+    <p class="section-sub">
+      Track your learning journey, celebrate completed skills and monitor your growth.
+    </p>
+  </div>
+
+  <a href="/dashboard" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-2"></i>Dashboard
+  </a>
+</div>
+
+<% if (error) { %>
+  <div class="alert-lux alert-danger mb-4">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <%= error %>
+  </div>
+<% } %>
+
+<% if (success) { %>
+  <div class="alert-lux alert-success mb-4">
+    <i class="bi bi-check-circle me-2"></i>
+    <%= success %>
+  </div>
+<% } %>
+
+<!-- Progress Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card-lux h-100">
+      <div class="stat-number">
+        <%= stats.totalSkills %>
+      </div>
+      <div class="stat-label">Total Skills</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card-lux h-100">
+      <div class="stat-number text-warning">
+        <%= stats.learningCount %>
+      </div>
+      <div class="stat-label">Learning</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card-lux h-100">
+      <div class="stat-number text-success">
+        <%= stats.completedCount %>
+      </div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card-lux h-100">
+      <div class="stat-number" style="color:#008077;">
+        <%= stats.masteredCount %>
+      </div>
+      <div class="stat-label">Mastered</div>
+    </div>
+  </div>
+</div>
+
+<!-- Overall Progress -->
+<div class="card-lux mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="card-title mb-0">
+      <i class="bi bi-graph-up-arrow me-2"></i>
+      Overall Learning Progress
+    </div>
+    <strong style="color:#008077;">
+      <%= stats.progressPercentage %>%
+    </strong>
+  </div>
+
+  
+<div class="progress" style="height: 12px; background: var(--border-subtle);">
+  <div
+    class="progress-bar skill-progress-bar"
+    role="progressbar"
+    style="--skill-progress-width: <%= stats.progressPercentage %>%;"
+    aria-valuenow="<%= stats.progressPercentage %>"
+    aria-valuemin="0"
+    aria-valuemax="100"
+  ></div>
+</div>
+
+
+  <small class="text-muted-lux d-block mt-2">
+    Based on your tracked skills: Learning = 0, Completed = 70,
+    Mastered = 100 progress points.
+  </small>
+</div>
+
+<!-- Add Skill -->
+<div class="card-lux mb-4">
+  <div class="card-title">
+    <i class="bi bi-plus-circle me-2"></i>
+    Add a Skill
+  </div>
+
+  <form action="/skill-progress/add" method="POST" id="addSkillForm">
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-7">
+        <label for="skillName" class="form-label-lux">
+          Skill Name
+        </label>
+        <input
+          type="text"
+          name="skillName"
+          id="skillName"
+          class="form-control-lux"
+          placeholder="Example: React.js, Python, MongoDB"
+          maxlength="120"
+          required
+        >
+      </div>
+
+      <div class="col-lg-3">
+        <label for="source" class="form-label-lux">
+          Skill Source
+        </label>
+        <select name="source" id="source" class="form-control-lux">
+          <option value="Manual">Manual</option>
+          <option value="Syllabus">Syllabus</option>
+          <option value="Industry">Industry</option>
+          <option value="Job Description">Job Description</option>
+        </select>
+      </div>
+
+      <div class="col-lg-2">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-plus-lg me-1"></i>Add
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Suggested Skills -->
+<% if (suggestedSkills.length) { %>
+  <div class="card-lux mb-4">
+    <div class="card-title">
+      <i class="bi bi-stars me-2"></i>
+      Suggested Skills
+    </div>
+
+    <p class="text-muted-lux">
+      These skills were identified from your latest syllabus and job analysis.
+      Add the ones you want to track.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2">
+      <% suggestedSkills.forEach(item => { %>
+        <form action="/skill-progress/add" method="POST" class="d-inline">
+          <input
+            type="hidden"
+            name="skillName"
+            value="<%= item.skillName %>"
+          >
+          <input
+            type="hidden"
+            name="source"
+            value="<%= item.source %>"
+          >
+
+          <button type="submit" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-plus me-1"></i>
+            <%= item.skillName %>
+            <span class="small text-muted ms-1">
+              · <%= item.source %>
+            </span>
+          </button>
+        </form>
+      <% }) %>
+    </div>
+  </div>
+<% } %>
+
+<!-- Tracked Skills -->
+<div class="card-lux">
+  <div class="card-title">
+    <i class="bi bi-journal-check me-2"></i>
+    My Tracked Skills
+    <span class="ms-auto text-muted-lux small">
+      <%= skills.length %> skills
+    </span>
+  </div>
+
+  <% if (skills.length) { %>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Skill</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Last Updated</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% skills.forEach(skill => { %>
+            <tr>
+              <td>
+                <strong><%= skill.skillName %></strong>
+
+                <% if (skill.history && skill.history.length > 1) { %>
+                  <div class="small text-muted-lux">
+                    <%= skill.history.length %> status updates
+                  </div>
+                <% } %>
+              </td>
+
+              <td>
+                <span class="badge bg-secondary">
+                  <%= skill.source %>
+                </span>
+              </td>
+
+              <td>
+                <% if (skill.status === 'Learning') { %>
+                  <span class="badge bg-warning text-dark">Learning</span>
+                <% } else if (skill.status === 'Completed') { %>
+                  <span class="badge bg-success">Completed</span>
+                <% } else { %>
+                  <span class="badge" style="background:#008077;">
+                    Mastered
+                  </span>
+                <% } %>
+              </td>
+
+              <td class="small text-muted-lux">
+                <%= new Date(skill.updatedAt).toLocaleDateString() %>
+              </td>
+
+              <td>
+                <div class="d-flex flex-wrap gap-2">
+                  <form
+                    action="/skill-progress/<%= skill._id %>/status"
+                    method="POST"
+                  >
+                    <select
+                      name="status"
+                      class="form-select form-select-sm"
+                      aria-label="Update status for <%= skill.skillName %>"
+                      onchange="this.form.submit()"
+                    >
+                      <option value="Learning" <%= skill.status === 'Learning' ? 'selected' : '' %>>
+                        Learning
+                      </option>
+                      <option value="Completed" <%= skill.status === 'Completed' ? 'selected' : '' %>>
+                        Completed
+                      </option>
+                      <option value="Mastered" <%= skill.status === 'Mastered' ? 'selected' : '' %>>
+                        Mastered
+                      </option>
+                    </select>
+                  </form>
+
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#history-<%= skill._id %>"
+                    aria-expanded="false"
+                  >
+                    <i class="bi bi-clock-history"></i>
+                  </button>
+
+                  <form
+                    action="/skill-progress/<%= skill._id %>/delete"
+                    method="POST"
+                    onsubmit="return confirm('Remove this skill from your tracker?')"
+                  >
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Status History -->
+            <tr class="collapse" id="history-<%= skill._id %>">
+              <td colspan="5">
+                <div class="p-3 rounded" style="background:var(--bg-card, rgba(128,128,128,0.06));">
+                  <strong class="d-block mb-2">
+                    <i class="bi bi-clock-history me-2"></i>Status History
+                  </strong>
+
+                  <% (skill.history || []).slice().reverse().forEach(entry => { %>
+                    <div class="d-flex justify-content-between flex-wrap gap-2 small py-1">
+                      <span><%= entry.status %></span>
+                      <span class="text-muted-lux">
+                        <%= new Date(entry.changedAt).toLocaleString() %>
+                      </span>
+                    </div>
+                  <% }) %>
+
+                  <% if (skill.completedAt) { %>
+                    <div class="small text-success mt-2">
+                      Completed: <%= new Date(skill.completedAt).toLocaleDateString() %>
+                    </div>
+                  <% } %>
+
+                  <% if (skill.masteredAt) { %>
+                    <div class="small mt-1" style="color:#008077;">
+                      Mastered: <%= new Date(skill.masteredAt).toLocaleDateString() %>
+                    </div>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="text-center py-5">
+      <i class="bi bi-journal-plus display-4 text-muted"></i>
+      <h5 class="mt-3">No skills tracked yet</h5>
+      <p class="text-muted-lux">
+        Add a skill manually or choose one of the suggestions above to begin.
+      </p>
+    </div>
+  <% } %>
+</div>
+
+<div class="mt-3 small text-muted-lux">
+  <i class="bi bi-info-circle me-1"></i>
+  Your skill progress is private to your account. Changing a status records
+  the date and keeps a history of previous updates.
+</div>
+
+<%- include('partials/footer') %>

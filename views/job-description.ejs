@@ -1,0 +1,536 @@
+<%- include('partials/header') %>
+
+    <div class="mb-4">
+        <h1 class="section-title">
+            Job Description <span class="highlight">Analyzer</span>
+        </h1>
+
+        <p class="section-sub">
+            Compare a real job description against your syllabus skills
+            and identify what you need to learn next.
+        </p>
+    </div>
+
+    <% if (error) { %>
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <%= error %>
+        </div>
+        <% } %>
+
+            <!-- Selected Syllabus -->
+            <div class="card-lux mb-4">
+                <div class="card-title">
+                    <i class="bi bi-mortarboard me-2"></i>
+                    Selected Syllabus Analysis
+                </div>
+
+                <h4>
+                    <%= analysis.targetJobRole %>
+                </h4>
+
+                <p class="text-muted-lux mb-2">
+                    <%= analysis.fileName %>
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="tag tag-gold">
+                        <%= (analysis.extractedSkills || []).length %> Existing Skills
+                    </span>
+
+                    <span class="tag tag-missing">
+                        <%= (analysis.gapAnalysis?.missingSkills || []).length %> Existing Gaps
+                    </span>
+                </div>
+            </div>
+
+
+            <!-- Typed Job Description -->
+            <div class="card-lux mb-4">
+                <div class="card-title">
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Enter Job Description
+                </div>
+
+                <p class="text-muted-lux">
+                    Paste the job description below. SkillSync will compare its
+                    requirements with your existing syllabus analysis and skills.
+                </p>
+
+                <form action="/job-description/<%= analysis._id %>/analyze" method="POST" id="jobDescriptionForm">
+                    <div class="mb-3">
+                        <label for="jobDescription" class="form-label-lux">
+                            Job Description
+                            <span class="text-muted-lux">(Optional)</span>
+                        </label>
+
+                        <textarea id="jobDescription" name="jobDescription" class="form-control-lux jd-textarea"
+                            rows="10" maxlength="18000" placeholder="Paste or type the job description here...
+
+Example:
+
+Job Title: Frontend Developer
+
+Requirements:
+- Strong knowledge of HTML, CSS and JavaScript.
+- Experience with React.js.
+- Understanding of REST APIs.
+- Knowledge of Git and version control.
+- Familiarity with responsive web design.
+
+Responsibilities:
+- Develop responsive web applications.
+- Collaborate with backend developers.
+- Optimize application performance.
+- Write maintainable and reusable code."></textarea>
+
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted-lux">
+                                Paste the complete job description for a more accurate comparison.
+                            </small>
+
+                            <small id="jdCharacterCount" class="text-muted-lux">
+                                0 / 18,000
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+
+                        <strong>Optional input:</strong>
+                        If you leave this field empty, SkillSync will compare your
+                        syllabus against the existing industry skills for your
+                        selected career role instead.
+                    </div>
+
+                    <button type="submit" id="jdAnalyzeButton" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-2"></i>
+                        Analyze Job Description
+                    </button>
+                </form>
+
+                <div id="jdLoading" class="text-center mt-3" style="display:none;" aria-live="polite">
+                    <div class="spinner-border spinner-border-sm me-2"></div>
+                    Comparing skills and analyzing requirements. Please wait...
+                </div>
+            </div>
+
+
+            <!-- Previous Comparisons -->
+            <% if (comparisons.length) { %>
+                <div class="card-lux mb-4">
+                    <div class="card-title">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Previous Job Description Comparisons
+                    </div>
+
+                    <% comparisons.forEach(item=> { %>
+                        <div class="jd-history-item">
+                            <div>
+                                <strong>
+                                    <%= item.jobTitle %>
+                                </strong>
+
+                                <div class="text-muted-lux small">
+                                    <%= item.company %> ·
+                                        <%= new Date(item.createdAt).toLocaleDateString() %>
+                                </div>
+
+                                <div class="small text-muted-lux">
+                                    <%= item.comparisonMode || 'Job Description Comparison' %>
+                                </div>
+
+                                <div class="small mt-1">
+                                    Match score: <strong>
+                                        <%= item.matchScore %>%
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <a href="/job-description/<%= analysis._id %>?comparisonId=<%= item._id %>"
+                                class="btn btn-success-lux btn-sm">
+                                View Comparison
+                            </a>
+                        </div>
+                        <% }) %>
+                </div>
+                <% } %>
+
+                    <!-- Selected Comparison Result -->
+                    <% if (selectedComparison) { %>
+
+                        <div class="card-lux mb-4">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                                <div>
+                                    <div class="card-title">
+                                        <i class="bi bi-clipboard-data me-2"></i>
+                                        Job Match Report
+                                    </div>
+
+                                    <h3>
+                                        <%= selectedComparison.jobTitle %>
+                                    </h3>
+
+
+                                    <% if (selectedComparison.comparisonMode==='Role-Based Comparison' ) { %>
+                                        <span class="badge bg-info text-dark">
+                                            Role-Based Comparison
+                                        </span>
+                                        <% } else { %>
+                                            <span class="badge bg-success">
+                                                Job Description Comparison
+                                            </span>
+                                            <% } %>
+
+
+                                                <p class="text-muted-lux mb-0">
+                                                    <%= selectedComparison.company %>
+                                                </p>
+                                </div>
+
+                                <div class="jd-score">
+                                    <div class="jd-score-number">
+                                        <%= selectedComparison.matchScore %>%
+                                    </div>
+                                    <div class="text-muted-lux small">JD Match Score</div>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <p>
+                                <%= selectedComparison.summary %>
+                            </p>
+
+                            <div class="progress jd-progress mb-3">
+                                <div class="progress-bar" role="progressbar"
+                                    style="--score-width: <%= selectedComparison.matchScore %>%"
+                                    aria-valuenow="<%= selectedComparison.matchScore %>" aria-valuemin="0"
+                                    aria-valuemax="100"></div>
+                            </div>
+
+                            <p class="text-muted-lux small">
+                                This score measures weighted coverage of the requirements
+                                identified in this job description. It is not a hiring probability.
+                            </p>
+                        </div>
+
+                        <!-- Requirement Statistics -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="card-lux text-center h-100">
+                                    <div class="jd-stat-number text-success">
+                                        <%= selectedComparison.matchedCount %>
+                                    </div>
+                                    <div class="text-muted-lux">Matched</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card-lux text-center h-100">
+                                    <div class="jd-stat-number text-warning">
+                                        <%= selectedComparison.partialCount %>
+                                    </div>
+                                    <div class="text-muted-lux">Partially Matched</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card-lux text-center h-100">
+                                    <div class="jd-stat-number text-danger">
+                                        <%= selectedComparison.missingCount %>
+                                    </div>
+                                    <div class="text-muted-lux">Missing</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Requirements -->
+                        <div class="card-lux mb-4">
+                            <div class="card-title">
+                                <i class="bi bi-list-check me-2"></i>
+                                Job Requirements Comparison
+                            </div>
+
+                            <% selectedComparison.requirements.forEach(item=> { %>
+
+                                <div class="jd-requirement">
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                        <strong>
+                                            <%= item.skill %>
+                                        </strong>
+
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <span class="badge bg-secondary">
+                                                <%= item.priority %> Priority
+                                            </span>
+
+                                            <% if (item.status==='Matched' ) { %>
+                                                <span class="badge bg-success">Matched</span>
+                                                <% } else if (item.status==='Partially Matched' ) { %>
+                                                    <span class="badge bg-warning text-dark">
+                                                        Partially Matched
+                                                    </span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-danger">Missing</span>
+                                                        <% } %>
+                                        </div>
+                                    </div>
+
+                                    <% if (item.matchedEvidence.length) { %>
+                                        <div class="mt-2 small">
+                                            <strong>Existing syllabus evidence:</strong>
+
+                                            <% item.matchedEvidence.forEach(skill=> { %>
+                                                <span class="tag tag-gold">
+                                                    <%= skill %>
+                                                </span>
+                                                <% }) %>
+                                        </div>
+                                        <% } %>
+
+                                            <p class="text-muted-lux small mt-2 mb-0">
+                                                <%= item.explanation %>
+                                            </p>
+                                </div>
+
+                                <% }) %>
+                        </div>
+
+                        <!-- Strengths -->
+                        <div class="card-lux mb-4">
+                            <div class="card-title">
+                                <i class="bi bi-award me-2"></i>
+                                Your Matching Strengths
+                            </div>
+
+                            <% if (selectedComparison.strengths.length) { %>
+                                <ul>
+                                    <% selectedComparison.strengths.forEach(item=> { %>
+                                        <li class="mb-2">
+                                            <%= item %>
+                                        </li>
+                                        <% }) %>
+                                </ul>
+                                <% } else { %>
+                                    <p class="text-muted-lux">No strengths were identified.</p>
+                                    <% } %>
+                        </div>
+
+                        <!-- Recommendations -->
+                        <div class="card-lux mb-4">
+                            <div class="card-title">
+                                <i class="bi bi-lightbulb me-2"></i>
+                                Recommended Next Steps
+                            </div>
+
+                            <% if (selectedComparison.recommendations.length) { %>
+                                <ol>
+                                    <% selectedComparison.recommendations.forEach(item=> { %>
+                                        <li class="mb-2">
+                                            <%= item %>
+                                        </li>
+                                        <% }) %>
+                                </ol>
+                                <% } else { %>
+                                    <p class="text-muted-lux">No recommendations available.</p>
+                                    <% } %>
+                        </div>
+
+                        <!-- Calculation Method -->
+                        <div class="card-lux mb-4">
+                            <div class="card-title">
+                                <i class="bi bi-calculator me-2"></i>
+                                How the Match Score Is Calculated
+                            </div>
+
+                            <p>
+                                Each job requirement receives a priority weight and a match credit.
+                            </p>
+
+                            <table class="table table-dark table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Priority</th>
+                                        <th>Weight</th>
+                                        <th>Matched</th>
+                                        <th>Partial</th>
+                                        <th>Missing</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr>
+                                        <td>High</td>
+                                        <td>3</td>
+                                        <td>100%</td>
+                                        <td>50%</td>
+                                        <td>0%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Medium</td>
+                                        <td>2</td>
+                                        <td>100%</td>
+                                        <td>50%</td>
+                                        <td>0%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Low</td>
+                                        <td>1</td>
+                                        <td>100%</td>
+                                        <td>50%</td>
+                                        <td>0%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <code>
+      Match Score = (Total Earned Weighted Credit / Total Requirement Weight) × 100
+    </code>
+                        </div>
+
+                        <% } %>
+
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <a href="/dashboard" class="btn btn-success-lux">
+                                    <i class="bi bi-arrow-left me-2"></i>
+                                    Back to Dashboard
+                                </a>
+
+                                <a href="/coverage/<%= analysis._id %>" class="btn btn-primary">
+                                    <i class="bi bi-speedometer2 me-2"></i>
+                                    Curriculum Coverage
+                                </a>
+
+                                <a href="/roadmap/<%= analysis._id %>" class="btn btn-primary">
+                                    <i class="bi bi-map me-2"></i>
+                                    Learning Roadmap
+                                </a>
+                            </div>
+
+                            <style>
+                                .jd-score {
+                                    min-width: 145px;
+                                    padding: 18px;
+                                    text-align: center;
+                                    border: 1px solid var(--border-subtle);
+                                    border-radius: 12px;
+                                    background: rgba(0, 128, 119, 0.08);
+                                }
+
+                                .jd-score-number {
+                                    color: #008077;
+                                    font-size: 2.5rem;
+                                    font-weight: 700;
+                                }
+
+                                .jd-progress {
+                                    height: 10px;
+                                    background: rgba(128, 128, 128, 0.18);
+                                }
+
+                                .jd-progress .progress-bar {
+                                    width: var(--score-width, 0%);
+                                    background: #008077;
+                                    transition: width 0.8s ease;
+                                }
+
+                                .jd-stat-number {
+                                    font-size: 2rem;
+                                    font-weight: 700;
+                                }
+
+                                .jd-requirement,
+                                .jd-history-item {
+                                    padding: 15px 0;
+                                    border-bottom: 1px solid var(--border-subtle);
+                                }
+
+                                .jd-history-item {
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                                    flex-wrap: wrap;
+                                    gap: 12px;
+                                }
+
+                                .jd-requirement:last-child,
+                                .jd-history-item:last-child {
+                                    border-bottom: 0;
+                                }
+
+                                .jd-textarea {
+                                    width: 100%;
+                                    min-height: 230px;
+                                    resize: vertical;
+                                    line-height: 1.7;
+                                    padding: 16px;
+                                    border-radius: 10px;
+                                    background: var(--card-bg, #171717);
+                                    color: var(--text-color, #f5f5f5);
+                                    border: 1px solid var(--border-subtle);
+                                }
+
+                                .jd-textarea:focus {
+                                    outline: none;
+                                    border-color: #008077;
+                                    box-shadow: 0 0 0 3px rgba(0, 128, 119, 0.12);
+                                }
+
+                                .jd-textarea::placeholder {
+                                    color: #8b8b8b;
+                                }
+                            </style>
+
+
+                            <script>
+                                document.addEventListener('DOMContentLoaded', () => {
+                                    const form = document.getElementById('jobDescriptionForm')
+                                    const textarea = document.getElementById('jobDescription')
+                                    const counter = document.getElementById('jdCharacterCount')
+                                    const button = document.getElementById('jdAnalyzeButton')
+                                    const loading = document.getElementById('jdLoading')
+
+                                    if (!form) return
+
+                                    // Live character counter.
+                                    const updateCounter = () => {
+                                        const length = textarea.value.length
+
+                                        counter.textContent = `${length.toLocaleString()} / 18,000`
+
+                                        counter.classList.toggle(
+                                            'text-danger',
+                                            length >= 18000
+                                        )
+                                    }
+
+                                    textarea.addEventListener('input', updateCounter)
+                                    updateCounter()
+
+                                    // Prevent duplicate submissions.
+                                    form.addEventListener('submit', event => {
+                                        if (form.dataset.submitting === 'true') {
+                                            event.preventDefault()
+                                            return
+                                        }
+
+                                        if (textarea.value.trim().length > 18000) {
+                                            event.preventDefault()
+                                            alert('Job description cannot exceed 18,000 characters.')
+                                            return
+                                        }
+
+                                        form.dataset.submitting = 'true'
+                                        button.disabled = true
+                                        button.innerHTML =
+                                            '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...'
+
+                                        loading.style.display = 'block'
+                                    })
+                                })
+                            </script>
+
+
+                            <%- include('partials/footer') %>

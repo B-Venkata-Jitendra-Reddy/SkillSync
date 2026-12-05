@@ -101,12 +101,34 @@ const roadmapLimiter = rateLimit({
   }
 });
 
+const jobDescriptionLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    message: 'Job description analysis limit reached. Please try again later.'
+  }
+});
+
+const skillProgressLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    message: 'Too many skill progress updates. Please try again later.'
+  }
+});
+
 // Apply limits.
 app.use(['/login', '/register'], authLimiter);
 app.use('/analyze', analysisLimiter);
 app.use('/roadmap', roadmapLimiter);
-
+app.use('/skill-progress', skillProgressLimiter);
 app.post('/roadmap/:analysisId/generate', roadmapLimiter);
+app.post('/job-description/:analysisId/analyze', jobDescriptionLimiter);
+
 // Application routes.
 app.use('/', authRoutes);
 app.use('/', analysisRoutes);
